@@ -1,9 +1,9 @@
 import json,os,urllib.request as u
 U=os.environ["MAKEFUN_ENV_URL"]
 C=44067036856320;D=86570434560;E=0xaa55aa55aa55aa55;NA=0xfefefefefefefefe;EG=0xaa01800180018055
-N=[0];Q=[0];T={};BD=7000;H=[0]*4096
+N=[0];Q=[0];T={};H=[0]*4096;c=int.bit_count
 def P(p,d):
- try:return json.load(u.urlopen(u.Request(U+p,data=json.dumps(d).encode())))
+ try:return json.load(u.urlopen(U+p,json.dumps(d).encode()))
  except:return None
 def B(x):
  while x:yield(x&-x).bit_length()-1;x&=x-1
@@ -19,14 +19,14 @@ def jp(s,p,t,k,e,oc,b,c):
  len(p)>1>g and c.append((p,t,0))
 def gn(A,bt):
  mM,mK,oM,oK=A if bt else A[2:]+A[:2]
- fo=oM|oK;oc=fo|mM|mK;cp=[]
- ds=(7,9,-7,-9)if bt else(-7,-9,7,9);mm=mM|mK,mM|mK,mK,mK;la=0
+ fo=oM|oK;o=mM|mK;oc=fo|o;cp=[]
+ ds=(7,9,-7,-9)if bt else(-7,-9,7,9);mm=o,o,mK,mK;la=0
  for d,m in zip(ds,mm):
   mk=NA>>(d%16>7);x=(m&mk)<<d*(d>0)>>-d*(d<0)&fo&mk;la|=x<<d*(d>0)>>-d*(d<0)
  if la&E&~oc:
   for k,m in(0,mM),(1,mK):
    for s in B(m):jp(s,(s,),0,k,fo,oc,bt,cp)
-  if cp:cp.sort(key=lambda m:-m[1].bit_count());return cp
+  if cp:cp.sort(key=lambda m:-c(m[1]));return cp
  return qs(ds,mm,bt,mM,oc)
 def qs(ds,mm,bt,mM,oc):
  T=0
@@ -34,29 +34,28 @@ def qs(ds,mm,bt,mM,oc):
  return[((s,t),0,mM>>s&1*(t>>3==7*bt))for t in B(T&E&~oc)for d,m in zip(ds,mm)for s in[t-d]if 0<=s<64 and(m&NA>>(d%16>7))>>s&1]
 def ap(A,bt,m):
  p,t,c=m;s=p[0];e=p[-1];A=A[:];i=2-2*bt;u=1<<s|1<<e
- if A[i+1]>>s&1:A[i+1]^=u
- elif c:A[i]^=1<<s;A[i+1]|=1<<e
- else:A[i]^=u
+ if c:A[i]^=1<<s;A[i+1]|=1<<e
+ else:A[i+(A[i+1]>>s&1)]^=u
  A[2-i]&=~t;A[3-i]&=~t;return A
 def kd(k,t):
  for i in range(9):
   if k&t or i>7:return i
   u=k&NA;v=k&NA>>1;k=(u<<7|v<<9|v>>7|u>>9)&E
 def ev(A,bt,nc):
- m,k,a,v=A;c=int.bit_count;b=m|k;w=a|v;n=c(b|w);e=E&~b&~w;d=c(k)-c(v);x=y=0
- s=100*(c(m)-c(a))+130*d+4*(c(b&C)-c(w&C)+c(k&D)-c(v&D))+5*(c(m&65535)*(a>0)-c(a&65535<<48)*(m>0))+(2+4*(n<9))*(c((b<<7|b<<9|k>>7|k>>9)&e)-c((w>>7|w>>9|v<<7|v<<9)&e))
+ m,k,a,v=A;b=m|k;w=a|v;n=c(b|w);e=E^b^w;d=c(k)-c(v);x=y=-1;z=100*(c(m)-c(a))+130*d
+ s=z+4*(c(b&C)-c(w&C)+c(k&D)-c(v&D))+5*(c(m&65535)*(a>0)-c(a>>48)*(m>0))+(2+4*(n<9))*(c((b<<7|b<<9|k>>7|k>>9)&e)-c((w>>7|w>>9|v<<7|v<<9)&e))
  if n<15:
   x=a>>8|(a&NA)>>7|a>>9&NA>>10;y=m<<8|m<<7&NA<<6|m<<9&NA<<9
   for _ in 8,16,32:x|=x>>_;y|=y<<_
- s+=sum(i*-~i*(c(m&(r:=255<<8*i))-c(a&(q:=255<<56-8*i)))+(n<15)*(6+3*i)*(c(m&~x&r)-c(a&~y&q))for i in range(8))
+ s+=sum(i*-~i*(c(m&(r:=255<<8*i))-c(a&(q:=255<<56-8*i)))+(6+3*i+4*max(0,i-3)**2)*(c(m&~x&r)-c(a&~y&q))for i in range(8))
  if n<11:
-  if d>0:s+=40-5*kd(k,w)+6*c(v&EG)
-  if d<0:s-=40-5*kd(v,b)+6*c(k&EG)
+  if d>0 and z>=-50 or not d and k and z>=100:s+=40-5*kd(k,w)+6*c(v&EG)
+  if d<0 and z<=50 or not d and v and z<=-100:s-=40-5*kd(v,b)+6*c(k&EG)
  if not bt:s=-s
  return s+abs(s)//(2-(s>0))*max(0,nc-20)//40
 def sr(A,bt,d,al,be,nc,pl):
  N[0]+=d>0;Q[0]+=d<=0
- if N[0]>BD or Q[0]>7000:raise EOFError
+ if max(N+Q)>7000:raise EOFError
  if nc>=40:g=(-1)**pl;return-55*g*(ev(A,bt,20)*g>=-80)
  ms=gn(A,bt);nb=not bt;q=pl+1
  if not ms:return-10**5+pl
@@ -70,7 +69,7 @@ def sr(A,bt,d,al,be,nc,pl):
  if(e:=T.get(k))and e[0]>=d:
   f,v,bm=e[1:]
   if(1,v>=be,v<=al)[f]:return v
- a0=al;bv=-10**9;bb=None
+ a0=al;bv=-1e9
  if d>1>ms[0][1]:ms.sort(key=lambda m:-H[m[0][0]<<6|m[0][-1]])
  ms.sort(key=lambda m:m!=bm)
  for i,m in enumerate(ms):
@@ -86,7 +85,7 @@ def sr(A,bt,d,al,be,nc,pl):
 def ch(A,bt,nc):
  ms=gn(A,bt)
  if len(ms)<2:return ms and"".join(map(nm,ms[0][0]))or None
- N[0]=Q[0]=0;pw=0;F=-10**9,10**9
+ N[0]=Q[0]=0;pw=0;F=-1e9,1e9
  for d in range(1,13):
   try:
    for a,b in((pw-40,pw+40),F)[d<3:]:
@@ -103,11 +102,11 @@ def ch(A,bt,nc):
  return"".join(map(nm,ms[0][0]))
 while 1:
  g=P("/game",{})
- if not g or g.get("status")=="done":break
- while g.get("status")=="your_move":
+ if not g or g["status"]=="done":break
+ while g["status"]=="your_move":
   x,bt,nc=g["position"].split();A=ps(x);bt=bt=="b";nc=int(nc);G=g["game"]
   m=ch(A,bt,nc);L=g["legal_moves"]
-  if m not in L:m=L[0]
-  h=P("/move",{"game":G,"move":m})or P("/move",{"game":G,"move":L[0]})
+  m in L or(m:=L[0])
+  h=P("/move",J:={"game":G,"move":m})or P("/move",J|{"move":L[0]})
   if not h:P("/resign",{"game":G});break
   g=h
