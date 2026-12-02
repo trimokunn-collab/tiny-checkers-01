@@ -1,13 +1,13 @@
 import json,os,urllib.request as u
-U=os.environ["MAKEFUN_ENV_URL"]
-C=44067036856320;D=86570434560;E=0xaa55aa55aa55aa55;NA=0xfefefefefefefefe;EG=0xaa01800180018055
+U=os.getenv("MAKEFUN_ENV_URL")
+C=44067036856320;D=86570434560;E=int('aa55'*4,16);NA=int('fe'*8,16);EG=0xaa01800180018055;V=b"+)!,-<FY(*,15DY}"
 N=[0];Q=[0];T={};H=[0]*4096;c=int.bit_count
 def P(p,d):
  try:return json.load(u.urlopen(U+p,json.dumps(d).encode()))
- except:return None
+ except:return
 def B(x):
  while x:yield(x&-x).bit_length()-1;x&=x-1
-def nm(s):return chr(97+s%8)+str(s//8+1)
+def nm(p):return"".join(chr(97+s%8)+str(s//8+1)for s in p)
 def ps(s):return[sum(1<<i*2+i//4%2 for i,c in enumerate(s)if c==t)for t in"bBwW"]
 def jp(s,p,t,k,e,oc,b,c):
  f=s&7;g=0
@@ -43,15 +43,15 @@ def kd(k,t):
   u=k&NA;v=k&NA>>1;k=(u<<7|v<<9|v>>7|u>>9)&E
 def ev(A,bt,nc):
  m,k,a,v=A;b=m|k;w=a|v;n=c(b|w);e=E^b^w;d=c(k)-c(v);x=y=-1;z=100*(c(m)-c(a))+130*d
- s=z+4*(c(b&C)-c(w&C)+c(k&D)-c(v&D))+5*(c(m&65535)*(a>0)-c(a>>48)*(m>0))+(2+4*(n<9))*(c((b<<7|b<<9|k>>7|k>>9)&e)-c((w>>7|w>>9|v<<7|v<<9)&e))
+ s=z+5*d+3*(c(b&C)-c(w&C))+5*(c(k&D)-c(v&D))+23*(c(m&65535)*(a>0)-c(a>>48)*(m>0))+(4+2*(n<9))*(c((b<<7|b<<9|k>>7|k>>9)&e)-c((w>>7|w>>9|v<<7|v<<9)&e))
  if n<15:
   x=a>>8|(a&NA)>>7|a>>9&NA>>10;y=m<<8|m<<7&NA<<6|m<<9&NA<<9
   for _ in 8,16,32:x|=x>>_;y|=y<<_
- s+=sum(i*-~i*(c(m&(r:=255<<8*i))-c(a&(q:=255<<56-8*i)))+(6+3*i+4*max(0,i-3)**2)*(c(m&~x&r)-c(a&~y&q))for i in range(8))
+ s+=sum((V[i]-32)*(c(m&(r:=255<<8*i))-c(a&(q:=255<<56-8*i)))+(V[i+8]-32)*(c(m&~x&r)-c(a&~y&q))for i in range(8))
  if n<11:
-  if d>0 and z>=-50 or not d and k and z>=100:s+=40-5*kd(k,w)+6*c(v&EG)
-  if d<0 and z<=50 or not d and v and z<=-100:s-=40-5*kd(v,b)+6*c(k&EG)
- if not bt:s=-s
+  if d>0 and z>=-50 or not d and k and z>=100:s+=40-9*kd(k,w)+3*c(v&EG)
+  if d<0 and z<=50 or not d and v and z<=-100:s-=40-9*kd(v,b)+3*c(k&EG)
+ s-=12+2*s*(1-bt)
  return s+abs(s)//(2-(s>0))*max(0,nc-20)//40
 def sr(A,bt,d,al,be,nc,pl):
  N[0]+=d>0;Q[0]+=d<=0
@@ -84,7 +84,7 @@ def sr(A,bt,d,al,be,nc,pl):
  T[k]=(d,fl,bv,bb);return bv
 def ch(A,bt,nc):
  ms=gn(A,bt)
- if len(ms)<2:return ms and"".join(map(nm,ms[0][0]))or None
+ if len(ms)<2:return ms and nm(ms[0][0])or None
  N[0]=Q[0]=0;pw=0;F=-1e9,1e9
  for d in range(1,13):
   try:
@@ -99,7 +99,7 @@ def ch(A,bt,nc):
     if a<w<b:break
    pw=w;ms.sort(key=c.__ne__)
   except EOFError:break
- return"".join(map(nm,ms[0][0]))
+ return nm(ms[0][0])
 while 1:
  g=P("/game",{})
  if not g or g["status"]=="done":break
