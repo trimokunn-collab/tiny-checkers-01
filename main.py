@@ -55,7 +55,7 @@ def ev(A,bt,nc):
  return s+abs(s)//(2-(s>0))*max(0,nc-20)//40
 def sr(A,bt,d,al,be,nc,pl):
  N[0]+=d>0;Q[0]+=d<=0
- if max(N+Q)>7000:raise EOFError
+ if max(N+Q)>6000:raise EOFError
  if nc>=40:g=(-1)**pl;return-55*g*(ev(A,bt,20)*g>=-80)
  ms=gn(A,bt);nb=not bt;q=pl+1
  if not ms:return-10**5+pl
